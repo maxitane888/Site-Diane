@@ -1,0 +1,70 @@
+---
+import site from '../data/site.json';
+const insta = `https://www.instagram.com/${site.instagram}/`;
+---
+<section class="section contact" id="contact">
+  <div class="wrap contact__inner">
+    <div class="section-head">
+      <p class="eyebrow">Me contacter / Échanger</p>
+      <h2>Parlons pâtisserie</h2>
+    </div>
+    <p class="contact__intro">
+      Un retour sur une création, une question technique, ou une proposition de stage&nbsp;?
+      Je serai ravie d'échanger.
+    </p>
+
+    <a class="btn insta" href={insta} target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg>
+      Suivre @{site.instagram}
+    </a>
+    <p class="contact__hint">Mes nouvelles créations sont à suivre sur Instagram.</p>
+
+    {site.formspree && (
+      <form class="form" action={`https://formspree.io/f/${site.formspree}`} method="POST">
+        <p class="form__title">Ou écrivez-moi ici</p>
+        <label>
+          <span>Prénom</span>
+          <input name="prenom" autocomplete="given-name" required />
+        </label>
+        <label>
+          <span>E-mail</span>
+          <input type="email" name="email" autocomplete="email" required />
+        </label>
+        <label>
+          <span>Message</span>
+          <textarea name="message" rows="5" required></textarea>
+        </label>
+        <input type="text" name="_gotcha" class="sr-only" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p class="form__rgpd">
+          Vos informations servent uniquement à vous répondre et ne sont jamais transmises à des tiers.
+        </p>
+        <button class="btn" type="submit">Envoyer le message</button>
+      </form>
+    )}
+  </div>
+</section>
+
+<style>
+  .contact__inner { max-width: 44rem; }
+  .contact__intro { margin: 0 0 2rem; font-family: var(--serif); font-size: 1.4rem; line-height: 1.45; }
+  .insta { width: 100%; }
+  @media (min-width: 600px) { .insta { width: auto; } }
+  .contact__hint { margin: 0.8rem 0 0; font-size: 0.85rem; color: var(--muted); }
+
+  .form { margin-top: 3.5rem; padding-top: 2.5rem; border-top: 1px solid var(--line); display: grid; gap: 1.2rem; }
+  .form__title { margin: 0; font-family: var(--serif); font-size: 1.5rem; }
+  label { display: grid; gap: 0.35rem; }
+  label span { font-size: 0.72rem; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+  input, textarea {
+    font: inherit;
+    font-size: 1rem; /* evite le zoom automatique sur iPhone */
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 0.8rem 0.9rem;
+  }
+  input:focus, textarea:focus { outline: none; border-color: var(--ink); }
+  .form__rgpd { margin: 0; font-size: 0.8rem; color: var(--muted); }
+  .form .btn { justify-self: start; }
+</style>

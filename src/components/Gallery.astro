@@ -1,0 +1,292 @@
+---
+import { Image, getImage } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { CATEGORIES } from '../content.config';
+
+interface Props { items: CollectionEntry<'creations'>[]; }
+const { items } = Astro.props;
+
+const total = items.length;
+const fiches = await Promise.all(
+  items.map(async (c, i) => {
+    const big = await getImage({ src: c.data.photo, width: 1024, format: 'webp', quality: 82 });
+    return {
+      numero: String(total - i).padStart(2, '0'),
+      titre: c.data.titre,
+      categorie: c.data.categorie,
+      composition: c.data.composition,
+      src: big.src,
+    };
+  }),
+);
+const categories = CATEGORIES.filter((cat) => items.some((c) => c.data.categorie === cat));
+---
+<section class="section gallery" id="galerie">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">{total} créations</p>
+      <h2>Galerie</h2>
+    </div>
+
+    <div class="filters" role="group" aria-label="Filtrer les créations">
+      <button type="button" class="chip" aria-pressed="true" data-filter="*">Tout</button>
+      {categories.map((cat) => (
+        <button type="button" class="chip" aria-pressed="false" data-filter={cat}>{cat}</button>
+      ))}
+    </div>
+
+    <ul class="grid">
+      {items.map((c, i) => (
+        <li class="card reveal" data-cat={c.data.categorie}>
+          <button type="button" class="card__btn" data-index={i} aria-label={`${c.data.titre} — voir la composition`}>
+            <span class="card__img">
+              <Image
+                src={c.data.photo}
+                alt={c.data.titre}
+                widths={[320, 480, 720]}
+                sizes="(min-width: 1100px) 360px, (min-width: 700px) 31vw, 47vw"
+                format="webp"
+                quality={78}
+                loading="lazy"
+              />
+            </span>
+            <span class="card__meta">
+              <span class="card__num">N° {fiches[i].numero}</span>
+              <span class="card__title">{c.data.titre}</span>
+            </span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  <dialog class="sheet" id="fiche" aria-labelledby="fiche-titre">
+    <div class="sheet__inner">
+      <button type="button" class="sheet__close" data-close aria-label="Fermer">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+      </button>
+      <figure class="sheet__photo"><img id="fiche-img" alt="" width="1024" height="1024" /></figure>
+      <div class="sheet__body">
+        <p class="eyebrow"><span id="fiche-num"></span> · <span id="fiche-cat"></span></p>
+        <h3 id="fiche-titre"></h3>
+        <div class="coupe">
+          <p class="coupe__label">La coupe <span>— du dessus à la base</span></p>
+          <ol id="fiche-compo"></ol>
+        </div>
+        <div class="sheet__nav">
+          <button type="button" data-step="-1" aria-label="Création précédente">←</button>
+          <span id="fiche-pos"></span>
+          <button type="button" data-step="1" aria-label="Création suivante">→</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+  <script type="application/json" id="fiches-data" set:html={JSON.stringify(fiches)} />
+</section>
+
+<style>
+  .filters {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 calc(var(--gutter) * -1) 1.75rem;
+    padding: 0.5rem var(--gutter);
+    position: sticky;
+    top: 3.75rem;
+    z-index: 10;
+    background: var(--bg);
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    border-radius: 999px;
+    padding: 0.5rem 1.05rem;
+    font-size: 0.84rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s, border-color 0.2s, color 0.2s;
+  }
+  .chip:hover { border-color: var(--ink); }
+  .chip[aria-pressed='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+
+  .grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem 0.9rem;
+  }
+  @media (min-width: 700px) { .grid { grid-template-columns: repeat(3, 1fr); gap: 3rem 1.75rem; } }
+  .card[hidden] { display: none; }
+  .card__btn {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .card__img { display: block; aspect-ratio: 1; overflow: hidden; background: var(--tile); }
+  .card__img :global(img) { width: 100%; height: 100%; object-fit: cover; transition: transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .card__btn:hover .card__img :global(img) { transform: scale(1.035); }
+  .card__meta { display: flex; flex-direction: column; gap: 0.15rem; padding-top: 0.8rem; }
+  .card__num { font-size: 0.68rem; letter-spacing: 0.18em; color: var(--muted); }
+  .card__title { font-family: var(--serif); font-size: clamp(1.15rem, 3.8vw, 1.4rem); line-height: 1.2; }
+
+  /* Fiche : panneau qui monte du bas sur mobile, fenetre centree sur grand ecran */
+  .sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 92dvh;
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 18px 18px 0 0;
+    background: var(--bg);
+    color: var(--ink);
+    overflow: hidden;
+  }
+  .sheet[open] { animation: up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .sheet::backdrop { background: rgba(31, 27, 24, 0.55); backdrop-filter: blur(3px); }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } }
+  .sheet__inner { position: relative; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .sheet__close {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    z-index: 2;
+    width: 2.6rem;
+    height: 2.6rem;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(250, 248, 244, 0.92);
+    cursor: pointer;
+  }
+  .sheet__photo { margin: 0; background: var(--tile); aspect-ratio: 1; }
+  .sheet__photo img { width: 100%; height: 100%; object-fit: cover; }
+  .sheet__body { padding: 1.5rem var(--gutter) calc(1.5rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 0.6rem; }
+  .sheet__body h3 { font-size: clamp(2rem, 7vw, 2.6rem); font-weight: 300; }
+
+  .coupe { margin-top: 1rem; }
+  .coupe__label { margin: 0 0 0.5rem; font-size: 0.72rem; font-weight: 500; letter-spacing: 0.2em; text-transform: uppercase; }
+  .coupe__label span { font-weight: 400; letter-spacing: 0.05em; text-transform: none; color: var(--muted); }
+  .coupe ol { counter-reset: couche; list-style: none; margin: 0; padding: 0; border-bottom: 2px solid var(--ink); }
+  .coupe :global(li) {
+    counter-increment: couche;
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    padding: 0.7rem 0;
+    border-top: 1px solid var(--line);
+    font-family: var(--serif);
+    font-size: 1.2rem;
+    line-height: 1.3;
+  }
+  .coupe :global(li)::before {
+    content: counter(couche, decimal-leading-zero);
+    font-family: var(--sans);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    min-width: 1.4rem;
+  }
+
+  .sheet__nav { display: flex; align-items: center; justify-content: space-between; margin-top: 1.25rem; }
+  .sheet__nav button {
+    width: 3rem;
+    height: 3rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    font-size: 1.1rem;
+    cursor: pointer;
+  }
+  .sheet__nav button:hover { border-color: var(--ink); }
+  #fiche-pos { font-size: 0.78rem; letter-spacing: 0.12em; color: var(--muted); }
+
+  @media (min-width: 900px) {
+    .sheet { max-width: 1040px; width: calc(100% - 4rem); margin: auto; border-radius: 4px; max-height: 88vh; }
+    .sheet__inner { display: grid; grid-template-columns: 1.15fr 1fr; max-height: 88vh; }
+    .sheet__photo { height: 100%; max-height: 88vh; aspect-ratio: auto; }
+    .sheet__body { justify-content: center; padding: 3rem; overflow-y: auto; }
+  }
+</style>
+
+<script>
+  type Fiche = { numero: string; titre: string; categorie: string; composition: string[]; src: string };
+  const fiches: Fiche[] = JSON.parse(document.getElementById('fiches-data')!.textContent || '[]');
+  const cards = [...document.querySelectorAll<HTMLLIElement>('.card')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('.chip')];
+  const dialog = document.getElementById('fiche') as HTMLDialogElement;
+  const img = document.getElementById('fiche-img') as HTMLImageElement;
+  let current = 0;
+
+  // Filtres
+  chips.forEach((chip) =>
+    chip.addEventListener('click', () => {
+      const f = chip.dataset.filter;
+      chips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+      cards.forEach((card) => {
+        card.hidden = f !== '*' && card.dataset.cat !== f;
+        if (!card.hidden) card.classList.add('is-in');
+      });
+    }),
+  );
+
+  const visible = () => cards.filter((c) => !c.hidden).map((c) => Number(c.querySelector('button')!.dataset.index));
+
+  function show(i: number) {
+    current = i;
+    const f = fiches[i];
+    img.src = f.src;
+    img.alt = f.titre;
+    document.getElementById('fiche-num')!.textContent = `N° ${f.numero}`;
+    document.getElementById('fiche-cat')!.textContent = f.categorie;
+    document.getElementById('fiche-titre')!.textContent = f.titre;
+    const ol = document.getElementById('fiche-compo')!;
+    ol.replaceChildren(...f.composition.map((c) => Object.assign(document.createElement('li'), { textContent: c })));
+    const list = visible();
+    document.getElementById('fiche-pos')!.textContent = `${list.indexOf(i) + 1} / ${list.length}`;
+    dialog.querySelector('.sheet__inner')!.scrollTop = 0;
+  }
+
+  function step(d: number) {
+    const list = visible();
+    const pos = list.indexOf(current);
+    show(list[(pos + d + list.length) % list.length]);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('.card__btn').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      show(Number(btn.dataset.index));
+      dialog.showModal();
+    }),
+  );
+  dialog.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) =>
+    b.addEventListener('click', () => step(Number(b.dataset.step))),
+  );
+  dialog.querySelector('[data-close]')!.addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
+  });
+
+  // Balayage gauche / droite sur la photo
+  let x0: number | null = null;
+  const photo = dialog.querySelector('.sheet__photo')!;
+  photo.addEventListener('touchstart', (e) => { x0 = (e as TouchEvent).touches[0].clientX; }, { passive: true });
+  photo.addEventListener('touchend', (e) => {
+    if (x0 === null) return;
+    const dx = (e as TouchEvent).changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+    x0 = null;
+  });
+</script>

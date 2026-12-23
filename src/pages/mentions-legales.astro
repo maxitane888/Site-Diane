@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import site from '../data/site.json';
+---
+<Base title={`Mentions légales — ${site.prenom}`}>
+  <Header />
+  <main class="wrap legal">
+    <h1>Mentions légales</h1>
+
+    <h2>Nature du site</h2>
+    <p>
+      Ce site est le portfolio personnel de {site.prenom}. Il est strictement non commercial :
+      aucune pâtisserie n'y est vendue, commandée ou livrée. Il présente uniquement des créations
+      réalisées dans un cadre privé, par passion.
+    </p>
+
+    <h2>Responsable de la publication</h2>
+    <p>
+      {site.responsablePublication
+        ? site.responsablePublication
+        : `Le représentant légal de ${site.prenom}.`}
+      {site.emailContactLegal && <> Contact : <a href={`mailto:${site.emailContactLegal}`}>{site.emailContactLegal}</a></>}
+    </p>
+
+    <h2>Hébergement</h2>
+    <p>Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis — vercel.com</p>
+
+    <h2>Propriété des contenus</h2>
+    <p>
+      Les photographies et les textes de ce site sont la propriété de leur autrice. Toute reproduction
+      sans autorisation est interdite.
+    </p>
+
+    <h2>Données personnelles</h2>
+    <p>
+      Ce site n'utilise aucun cookie de mesure d'audience ni de publicité. Si vous envoyez un message
+      via le formulaire de contact, vos informations (prénom, e-mail, message) servent uniquement à vous
+      répondre ; elles ne sont ni revendues ni transmises à des tiers. Vous pouvez demander leur
+      suppression à tout moment en écrivant via ce même formulaire.
+    </p>
+
+    <p><a href="/">← Retour au site</a></p>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .legal { max-width: 46rem; padding-block: 3rem 5rem; }
+  h1 { font-size: clamp(2.4rem, 8vw, 3.4rem); font-weight: 300; margin-bottom: 2rem; }
+  h2 { font-size: 1.5rem; margin: 2rem 0 0.5rem; }
+  p { margin: 0; color: #3b342f; }
+</style>

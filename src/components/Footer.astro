@@ -1,0 +1,28 @@
+---
+import site from '../data/site.json';
+const annee = new Date().getFullYear();
+---
+<footer class="foot">
+  <div class="wrap foot__inner">
+    <p class="foot__name">{site.prenom}</p>
+    <p class="foot__mention">Site personnel à but non commercial — Galerie dédiée à ma passion pour la pâtisserie.</p>
+    <p class="foot__links">
+      <a href={`https://www.instagram.com/${site.instagram}/`} target="_blank" rel="noopener">Instagram</a>
+      <span aria-hidden="true">·</span>
+      <a href="/mentions-legales">Mentions légales</a>
+      <span aria-hidden="true">·</span>
+      <span>© {annee}</span>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .foot { border-top: 1px solid var(--line); padding-block: 3rem calc(3rem + env(safe-area-inset-bottom)); }
+  .foot__inner { display: grid; gap: 0.6rem; }
+  .foot p { margin: 0; }
+  .foot__name { font-family: var(--serif); font-size: 1.6rem; }
+  .foot__mention { font-size: 0.85rem; color: var(--muted); max-width: 34rem; }
+  .foot__links { display: flex; flex-wrap: wrap; gap: 0.6rem; font-size: 0.8rem; color: var(--muted); margin-top: 0.6rem !important; }
+  .foot__links a { text-decoration: none; }
+  .foot__links a:hover { color: var(--ink); text-decoration: underline; }
+</style>

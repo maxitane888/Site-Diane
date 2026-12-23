@@ -1,0 +1,49 @@
+---
+import { Image } from 'astro:assets';
+import portrait from '../assets/diane.jpg';
+import site from '../data/site.json';
+
+const paragraphes = site.aPropos.split(/\n\s*\n/).filter(Boolean);
+---
+<section class="section about" id="a-propos">
+  <div class="wrap about__inner">
+    <figure class="about__photo reveal">
+      <Image
+        src={portrait}
+        alt={`${site.prenom} en veste de pâtissière`}
+        widths={[400, 640, 900]}
+        sizes="(min-width: 900px) 40vw, 100vw"
+        format="webp"
+        quality={80}
+        loading="lazy"
+      />
+    </figure>
+    <div class="about__text reveal">
+      <div class="section-head">
+        <p class="eyebrow">16 ans · 4 ans de pratique · autodidacte</p>
+        <h2>À propos</h2>
+      </div>
+      {paragraphes.map((p, i) => <p class={i === 0 ? 'about__lead' : undefined}>{p}</p>)}
+      <p class="about__note">Un portfolio personnel, sans aucune vente.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about { background: #fff; }
+  .about__inner { display: grid; gap: 2.5rem; }
+  .about__photo { margin: 0; aspect-ratio: 4 / 5; overflow: hidden; background: var(--tile); }
+  .about__photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+  .about__text p { margin: 0 0 1.1rem; max-width: 36rem; color: #3b342f; }
+  .about__text .about__lead { font-family: var(--serif); font-size: 1.45rem; line-height: 1.4; color: var(--ink); }
+  .about__note {
+    margin-top: 1.75rem !important;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.85rem;
+    color: var(--muted) !important;
+  }
+  @media (min-width: 900px) {
+    .about__inner { grid-template-columns: 5fr 6fr; align-items: center; gap: clamp(3rem, 7vw, 7rem); }
+  }
+</style>

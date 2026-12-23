@@ -1,0 +1,42 @@
+---
+import site from '../data/site.json';
+---
+<header class="top">
+  <div class="wrap top__inner">
+    <a class="top__name" href="/#accueil">{site.prenom}</a>
+    <nav aria-label="Navigation principale">
+      <a href="/#galerie">Galerie</a>
+      <a href="/#a-propos">À propos</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .top {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s;
+  }
+  :global(.is-scrolled) .top { border-bottom-color: var(--line); }
+  .top__inner { display: flex; align-items: center; justify-content: space-between; height: 3.75rem; }
+  .top__name { font-family: var(--serif); font-size: 1.2rem; text-decoration: none; letter-spacing: 0.01em; white-space: nowrap; }
+  @media (min-width: 700px) { .top__name { font-size: 1.35rem; } }
+  nav { display: flex; gap: clamp(0.75rem, 3vw, 2rem); }
+  nav a {
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  nav a:hover { color: var(--ink); }
+  @media (min-width: 700px) { nav a { font-size: 0.78rem; letter-spacing: 0.08em; } }
+</style>

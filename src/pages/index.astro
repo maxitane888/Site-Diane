@@ -1,0 +1,45 @@
+---
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Gallery from '../components/Gallery.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+
+// Nouvelles creations (sans "ordre", ajoutees depuis le telephone) en premier, par date de fichier ;
+// puis les creations d'origine selon leur "ordre".
+const creations = (await getCollection('creations')).sort((a, b) => {
+  const oa = a.data.ordre, ob = b.data.ordre;
+  if (oa === undefined && ob === undefined) return b.id.localeCompare(a.id);
+  if (oa === undefined) return -1;
+  if (ob === undefined) return 1;
+  return ob - oa;
+});
+
+const hero = creations.find((c) => c.data.accueil) ?? creations[0];
+const og = await getImage({ src: hero.data.photo, width: 1200, height: 630, fit: 'cover', format: 'jpg', quality: 80 });
+---
+<Base image={og.src}>
+  <Header />
+  <main>
+    <Hero photo={hero.data.photo} titre={hero.data.titre} />
+    <Gallery items={creations} />
+    <About />
+    <Contact />
+  </main>
+  <Footer />
+</Base>
+
+<script>
+  const io = new IntersectionObserver(
+    (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }),
+    { rootMargin: '0px 0px -8% 0px' },
+  );
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  const onScroll = () => document.documentElement.classList.toggle('is-scrolled', scrollY > 10);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+</script>
